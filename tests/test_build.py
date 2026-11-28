@@ -5,112 +5,77 @@ import shutil
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build import ROOT, build, metadata
+from build import ROOT, build
+from refresh import quarters, refresh
 
 
-class BuildTests(unittest.TestCase):
+class DataTests(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name)
-        shutil.copytree(ROOT / "web", self.root / "web")
-        shutil.copyfile(ROOT / "tool.json", self.root / "tool.json")
-        shutil.copyfile(ROOT / "README.md", self.root / "README.md")
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        for name in ["web", "data"]:
+            shutil.copytree(ROOT / name, self.root / name)
+        for name in ["tool.json","README.md"]:
+            shutil.copyfile(ROOT / name,self.root / name)
 
-    def edit(self, **changes):
-        tool = json.loads((self.root / "tool.json").read_text())
-        tool.update(changes)
-        (self.root / "tool.json").write_text(json.dumps(tool))
-
-    def test_build_is_scoped_to_web_and_escapes_metadata(self):
-        (self.root / "private.txt").write_text("must not publish")
-        self.edit(title='<img src=x onerror="bad()">')
+    def test_summaries_reconcile_and_are_linked(self):
         build(self.root)
-        page = (self.root / "dist/index.html").read_text()
-        self.assertIn('&lt;img', page)
-        self.assertNotIn('<img', page)
-        self.assertNotIn('{{', page)
-        self.assertIn('href="./style.css"', page)
-        self.assertFalse((self.root / "dist/private.txt").exists())
-        self.assertTrue((self.root / "dist/.nojekyll").exists())
+        dist = self.root / "dist"
+        index = json.loads((dist / "data/index.json").read_text())
+        entries = index["quarters"]
+        self.assertEqual(sum(q["row_count"] for q in entries),index["row_count"])
+        base = "https://coolcode.ca/lmiatrail/"
+        urls = [x[0].text for x in ET.parse(dist / "sitemap.xml").getroot()]
+        self.assertEqual(len(urls),len(set(urls)))
+        for url in urls:
+            self.assertTrue(url.startswith(base+"places/"))
+            html=(dist / url.removeprefix(base) / "index.html").read_text()
+            self.assertIn(f'rel="canonical" href="{url}"',html)
+        latest = entries[-1]
+        qhtml = (dist / "places" / latest["quarter"].lower() / "index.html").read_text()
+        self.assertIn(f'{latest["positions"]:,} positions', qhtml)
+        self.assertIn(latest["url"],qhtml)
+        html=(dist/'places/ontario/index.html').read_text()
+        self.assertIn("province=Ontario",html)
+        self.assertIn("noc=63200",(dist/'places/noc-63200/index.html').read_text())
+        self.assertNotIn("{{",(dist/'index.html').read_text())
 
-    def test_reporting_is_scoped_to_initialized_coolcode_tools(self):
-        for owner, slug, enabled in [
-            ("jsdyer", "coolcode-tool-template", False),
-            ("another-owner", "my-tool", False),
-            ("jsdyer", "my-tool", True),
-        ]:
-            with self.subTest(owner=owner, slug=slug):
-                self.edit(id=slug, url=f"/{slug}/", source=f"https://github.com/{owner}/{slug}")
-                build(self.root)
-                page = (self.root / "dist/index.html").read_text()
-                self.assertEqual('/assets/tool-metrics.js' in page, enabled)
-                self.assertEqual('data-coolcode-commitments' in page, enabled)
-                self.assertEqual('href="/about/#our-commitments"' in page, enabled)
-                self.assertEqual(f'https://coolcode.ca/report/?tool={slug}' in page, enabled)
-                self.assertNotIn("{{", page)
-
-    def test_common_pages_are_opt_in_and_preserve_root_search_title_and_stats(self):
-        self.edit(id="example", url="/example/", source="https://github.com/jsdyer/example")
+    def test_extra_occupation_does_not_require_code_change(self):
+        config = self.root/"data/sources.json"
+        data=json.loads(config.read_text())
+        data["occupation_guides"].append("85100")
+        config.write_text(json.dumps(data))
         build(self.root)
-        route = self.root / "dist/remove-duplicate-cities/index.html"
-        self.assertFalse(route.exists())
-        entry = self.root / "web/index.html"
-        entry.write_text(re.sub(r"<title>.*?</title>", "<title>Custom search title · CoolCode</title>",
-                                entry.read_text(), count=1, flags=re.S))
-        shutil.copytree(ROOT / "examples/common-pages", self.root / "common-pages")
-        build(self.root)
-        root = (self.root / "dist/index.html").read_text()
-        self.assertIn("<title>Custom search title · CoolCode</title>", root)
-        self.assertIn('href="./remove-duplicate-cities/"', root)
-        self.assertIn('rel="canonical" href="https://coolcode.ca/example/"', root)
-        page = route.read_text()
-        self.assertIn("<title>Remove duplicate cities from a list · CoolCode</title>", page)
-        self.assertIn('rel="canonical" href="https://coolcode.ca/example/remove-duplicate-cities/"', page)
-        self.assertIn('src="../app.mjs"', page)
-        self.assertIn('data-tool-id="example"', page)
-        self.assertEqual(page.count('data-coolcode-commitments'), 1)
-        self.assertIn('src="/assets/tool-metrics.js"', page)
-        self.assertIn("Vancouver\nHalifax\nCharlottetown</textarea>", page)
+        self.assertTrue((self.root/"dist/places/noc-85100/index.html").exists())
 
-    def test_rejects_invalid_common_page_paths_and_collisions(self):
-        directory = self.root / "common-pages"
-        directory.mkdir()
-        manifest = directory / "manifest.json"
-        for slug in ("../escape", "/absolute", "a/b", "x?name=1", ""):
-            with self.subTest(slug=slug):
-                manifest.write_text(json.dumps([{"slug": slug, "title": "T", "description": "D"}]))
-                with self.assertRaises(ValueError):
-                    build(self.root)
-        manifest.write_text('[{"slug":"data","title":"Data","description":"Some data"}]')
-        (self.root / "web/data").mkdir()
-        with self.assertRaisesRegex(ValueError, "collides"):
+    def test_corrupt_shard_preserves_previous_build(self):
+        build(self.root)
+        before=(self.root/'dist/sitemap.xml').read_bytes()
+        (self.root/'web/data/2025Q3.json').write_text('{}')
+        with self.assertRaisesRegex(ValueError,'fingerprint'):
             build(self.root)
+        self.assertEqual(before,(self.root/'dist/sitemap.xml').read_bytes())
 
-    def test_url_matches_tool_id(self):
-        self.edit(url="/different/")
-        with self.assertRaises(ValueError): metadata(self.root)
+    def test_missing_release_keeps_existing_check_time(self):
+        config=json.loads((self.root/'data/sources.json').read_text())
+        path = self.root/'web/data/index.json'
+        before = path.read_bytes()
+        resource={"language":["en"],"name":"2025Q3-Positive LMIA records","format":"XLSX","url":"https://open.canada.ca/sample.xlsx"}
+        source={"success":True,"result":{"license_url":config['licence'],"resources":[resource]}}
+        with self.assertRaisesRegex(ValueError,"Previously published"):
+            refresh(self.root,read=lambda _:json.dumps(source).encode())
+        self.assertEqual(before,path.read_bytes())
 
-    def test_requires_a_source_sentence_and_a_guide_note(self):
-        (self.root / "README.md").write_text("# A tool")
-        with self.assertRaisesRegex(ValueError, "README note"):
-            metadata(self.root)
-        self.edit(data_info={"mode": "local", "detail": ""})
-        with self.assertRaisesRegex(ValueError, "homepage card"):
-            metadata(self.root)
-
-    def test_browser_access_is_explicit(self):
-        self.edit(access="install")
-        with self.assertRaisesRegex(ValueError, "immediately usable"):
-            metadata(self.root)
-
-    def test_failed_build_keeps_existing_output(self):
-        build(self.root)
-        existing = (self.root / "dist/index.html").read_bytes()
-        self.edit(source="javascript:bad()")
-        with self.assertRaises(ValueError): build(self.root)
-        self.assertEqual((self.root / "dist/index.html").read_bytes(), existing)
+    def test_future_quarters_and_gaps(self):
+        def record(key):
+            return {"language":["en"],"format":"XLSX","name":key+"-Positive LMIA results","url":key}
+        self.assertEqual(list(quarters([record("2026Q4"),record("2027Q1")],"2026Q4")),["2026Q4","2027Q1"])
+        with self.assertRaisesRegex(ValueError,"Missing source quarter"):
+            quarters([record("2026Q4"),record("2027Q2")],"2026Q4")
 
 
-if __name__ == "__main__": unittest.main()
+if __name__ == "__main__":
+    unittest.main()

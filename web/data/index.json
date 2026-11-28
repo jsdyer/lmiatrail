@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "checked_at": "2026-11-28T19:00:42+00:00",
+  "dataset": "https://open.canada.ca/data/en/dataset/90fed587-1364-4f33-a9ee-208181dc0b97",
+  "licence": "https://open.canada.ca/en/open-government-licence-canada",
+  "regions": [
+    "Alberta",
+    "British Columbia",
+    "Employers carrying on business in Canada with Head Office outside of Canada",
+    "Manitoba",
+    "New Brunswick",
+    "Newfoundland and Labrador",
+    "Northwest Territories",
+    "Nova Scotia",
+    "Nunavut",
+    "Ontario",
+    "Prince Edward Island",
+    "Quebec",
+    "Saskatchewan",
+    "Yukon"
+  ],
+  "quarters": [
+    {
+      "quarter": "2025Q3",
+      "url": "https://open.canada.ca/data/dataset/90fed587-1364-4f33-a9ee-208181dc0b97/resource/3b7a821b-becc-4d96-9e39-0c2849f90c50/download/tfwp_2025q3_pos_en.xlsx",
+      "sha256": "fbf64621635b162eb652e050ad1dd6351bbca9d935d11368f069bf71a8dcafb3",
+      "records_sha256": "2bfd39130f6aae0736d9c3267f38974f249aa1caaddc3b12cc9c0339cd606d31",
+      "row_count": 11278,
+      "lmias": 13516,
+      "positions": 29818
+    },
+    {
+      "quarter": "2025Q4",
+      "url": "https://open.canada.ca/data/dataset/90fed587-1364-4f33-a9ee-208181dc0b97/resource/06512c1b-d4a7-413f-bc1e-fc38de9f9aca/download/tfwp_2025q4_pos_en.xlsx",
+      "sha256": "1e7d3726e625dac215720bdaee8aa9f87b297f386440280a835de6bab588a99c",
+      "records_sha256": "a7c575155556944a7cc25b69792bad7da0bf4cce23267a1034d2ddab7fc8a032",
+      "row_count": 9737,
+      "lmias": 12230,
+      "positions": 47487
+    },
+    {
+      "quarter": "2026Q1",
+      "url": "https://open.canada.ca/data/dataset/90fed587-1364-4f33-a9ee-208181dc0b97/resource/4ee7a4e0-ffc3-47af-94e7-30929d1eeb67/download/tfwp_2026q1_pos_en.xlsx",
+      "sha256": "2f48cb522180ff82e6768a68b679bed4d4c89efa28d1c5aca7bc1604c99a044e",
+      "records_sha256": "d935fcb6c44a7916f09a00565a59c1fd6d95836133adef93f1252604b5e4867f",
+      "row_count": 8790,
+      "lmias": 10832,
+      "positions": 33216
+    },
+    {
+      "quarter": "2026Q2",
+      "url": "https://open.canada.ca/data/dataset/90fed587-1364-4f33-a9ee-208181dc0b97/resource/2b94f80d-fa27-4d2e-9b90-6f67fe69bf50/download/tfwp_2026q2_pos_en.xlsx",
+      "sha256": "ff7b92db567270a17cd7e00b277cbc8396c5c7cbb8a6dc0e5e905e9291acba37",
+      "records_sha256": "fd9f726c800ca4783b33c091270f9b89caa2a389d7b2921756bc3d940534ad88",
+      "row_count": 7344,
+      "lmias": 9066,
+      "positions": 21515
+    }
+  ],
+  "row_count": 37149
+}

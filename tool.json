@@ -1,16 +1,42 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "lmiatrail",
+  "title": "LMIA Trail",
+  "description": "Look up employers, occupations and business locations in Canada’s quarterly positive LMIA records.",
+  "category": "disclosures",
+  "tags": [
+    "LMIA",
+    "employers",
+    "temporary foreign workers",
+    "occupations",
+    "Canada"
+  ],
+  "icon": "file-check-2",
+  "url": "/lmiatrail/",
+  "source": "https://github.com/jsdyer/lmiatrail",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Employment and Social Development Canada publishes quarterly lists of approved LMIAs and positions by employer, occupation and business location.",
+    "cadence": "Weekly",
+    "probes": [
+      {
+        "label": "ESDC workbooks checked",
+        "url": "https://coolcode.ca/lmiatrail/data/index.json",
+        "path": [
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "row_count"
+          ],
+          "unit": "published rows"
+        }
+      }
+    ]
+  },
+  "result_directory": {
+    "path": "places/",
+    "title": "LMIA records by place, occupation and quarter"
   }
 }

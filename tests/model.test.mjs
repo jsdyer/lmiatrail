@@ -1,21 +1,14 @@
-import test from 'node:test';
+import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanLines } from '../web/model.mjs';
-test('trims, removes blanks and preserves first-seen order', () => {
-  assert.deepEqual(cleanLines('  Halifax\nLangley\nHalifax\n\nVancouver  '), {
-    text: 'Halifax\nLangley\nVancouver', count: 3, removed: 1,
-  });
+import {decode,matches,regionLabel,externalRegion} from '../web/model.mjs';
+const rows=decode({labels:[['Quebec','Ontario'],['Low Wage'],['Québec Café','Example Inc.'],['Montréal, QC','Toronto, ON'],['63200-Cooks','(blank)']],records:[[0,0,0,0,0,1,1],[1,0,1,1,1,1,4]]},'2026Q2');
+test('searches across occupation, city and employer without accents or case',()=>{
+  assert.equal(matches(rows,{terms:'cafe MONTREAL NOC 63200'}).length,1);
+  assert.equal(matches(rows,{province:'Ontario',terms:'cooks'}).length,0);
+  assert.equal(matches(rows,{noc:'63200'})[0].employer,'Québec Café');
 });
-test('supports Windows and old Mac line endings', () => {
-  assert.equal(cleanLines('a\r\nb\ra').text, 'a\nb');
+test('keeps missing occupations and source counts intact',()=>{
+  assert.deepEqual(matches(rows,{}).map(r=>r.positions),[4,1]);
+  assert.equal(rows[1].title,'Occupation unspecified by ESDC');
+  assert.equal(regionLabel(externalRegion),'Head office outside Canada');
 });
-test('empty text and whitespace produce an empty result', () => {
-  assert.deepEqual(cleanLines(' \n\t'), { text: '', count: 0, removed: 0 });
-});
-test('preserves case and Unicode', () => {
-  assert.equal(cleanLines('Québec\nquébec\n東京\nQuébec').text, 'Québec\nquébec\n東京');
-});
-test('treats markup as ordinary text', () => {
-  assert.equal(cleanLines('<script>alert(1)</script>\n<script>alert(1)</script>').text, '<script>alert(1)</script>');
-});
-test('rejects non-text input', () => { assert.throws(() => cleanLines(null), TypeError); });

@@ -1,0 +1,17 @@
+{
+  "catalogue_api": "https://open.canada.ca/data/api/3/action/package_show?id=90fed587-1364-4f33-a9ee-208181dc0b97",
+  "dataset": "https://open.canada.ca/data/en/dataset/90fed587-1364-4f33-a9ee-208181dc0b97",
+  "licence": "https://open.canada.ca/en/open-government-licence-canada",
+  "first_quarter": "2025Q3",
+  "occupation_guides": [
+    "85101",
+    "85103",
+    "94142",
+    "73300",
+    "63200",
+    "62020",
+    "72310",
+    "21232",
+    "60030"
+  ]
+}
