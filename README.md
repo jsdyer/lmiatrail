@@ -4,6 +4,7 @@
 
 <!-- coolcode:guide -->
 Enter a legal or operating name, an occupation, a five-digit NOC code or a business location. Choose one decision quarter or search across the available archive from 2025 Q3 onward. Compare approved position counts, open the original workbook, or follow an occupation to Job Bank wages in Wage Window. An approval can be cancelled and does not establish a hire, an open job or a work permit.
+Use the separate IRCC lookup to search employer inspection findings under both the TFWP and the LMIA-exempt International Mobility Program. Results use the published legal and operating names.
 <!-- /coolcode:guide -->
 
 ## Data and interpretation
@@ -21,3 +22,5 @@ Install `python3 -m pip install -r scripts/collector-requirements.txt` and run `
 The build uses Python’s standard library and the checked data in `web/data/`. Run `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests -v`, and `python3 scripts/build.py`. Install the browser test requirements and Chromium, then run `python3 tests/browser_smoke.py`. Set `CHROMIUM_PATH` to use a system Chrome or Chromium. Serve `dist/` with `python3 -m http.server --directory dist`. Push checked changes to main to deploy. Never commit dist.
 
 Inputs are processed locally. A query is stored in the URL fragment so it can be shared without including it in an HTTP request. The page downloads a first-party static data file only for each selected quarter. No accounts, saved searches, ads or sponsored rankings.
+
+IRCC’s employer findings are checked with `python scripts/compliance.py` during the existing weekly refresh. Source text, attribution, reproduction terms and check date appear on both compliance pages. Keep these records separate from ESDC approvals.

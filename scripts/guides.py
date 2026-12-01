@@ -144,6 +144,8 @@ The list excludes personal names and cannot establish whether a work permit was 
     body = ''.join(f'<section><h2>{label}</h2><ul class="link-list">' + ''.join('<li>' + link(k+"/",name) + '</li>' for k,name in items) + '</ul></section>' for label,items in links.items())
     make(directory, "Canadian LMIA records by place, occupation and quarter",
          f"Explore employer approvals from {start} to {end}. Select a summary to see approved positions, then open the matching employer records.", body, "../")
+    from compliance import render as render_compliance
+    paths.extend(render_compliance(stage))
     xml = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for path in sorted(paths):
         ET.SubElement(ET.SubElement(xml, "url"), "loc").text = base + path

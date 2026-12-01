@@ -25,6 +25,8 @@ jobs:
         run: python -m pip install -r scripts/collector-requirements.txt
       - name: Check ESDC positive LMIA workbooks
         run: python scripts/refresh.py
+      - name: Check IRCC employer non-compliance decisions
+        run: python scripts/compliance.py
       - name: Validate publication
         run: |
           python -m unittest discover -s tests -v
@@ -35,7 +37,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add web/data
           if ! git diff --staged --quiet; then
-            git commit -m "Refresh ESDC positive LMIA records"
+            git commit -m "Refresh ESDC approvals and IRCC employer findings"
             git push origin HEAD:main
           fi
       - name: Publish verified snapshot

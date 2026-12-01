@@ -57,6 +57,14 @@ def main():
             assert page.locator("#matches article").count()==50
             page.screenshot(path=str(out/"desktop.png"))
             assert not errors, errors
+            page.goto(f"http://127.0.0.1:{server.server_port}/dist/compliance/")
+            expect(page.locator("#matches article")).to_have_count(20)
+            page.locator("#query").fill("Winnipeg")
+            page.locator("#find button").click()
+            expect(page.locator("#matches article").first).to_contain_text("Winnipeg", ignore_case=True)
+            page.locator("#query").fill("no-such-business-xyz-zzz")
+            page.locator("#find button").click()
+            expect(page.locator("#status")).to_contain_text("No matching decision")
             browser.close()
     finally:
         server.shutdown()

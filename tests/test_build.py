@@ -31,9 +31,15 @@ class DataTests(unittest.TestCase):
         urls = [x[0].text for x in ET.parse(dist / "sitemap.xml").getroot()]
         self.assertEqual(len(urls),len(set(urls)))
         for url in urls:
-            self.assertTrue(url.startswith(base+"places/"))
+            self.assertTrue(url.startswith((base+"places/", base+"compliance/")))
             html=(dist / url.removeprefix(base) / "index.html").read_text()
             self.assertIn(f'rel="canonical" href="{url}"',html)
+        annual = (dist / "compliance/decisions-by-year/index.html").read_text()
+        data = json.loads((dist / "data/compliance.json").read_text())
+        self.assertIn(f"{data['count']:,} decision records", annual)
+        self.assertIn(base + "compliance/decisions-by-year/", urls)
+        self.assertEqual(sum(r["day"] is None for r in data["rows"]), sum(
+            1 for r in data["rows"] if r["day"] is None and r["decision"]))
         latest = entries[-1]
         qhtml = (dist / "places" / latest["quarter"].lower() / "index.html").read_text()
         self.assertIn(f'{latest["positions"]:,} positions', qhtml)
