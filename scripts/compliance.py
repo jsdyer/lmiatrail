@@ -6,6 +6,9 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+from http.client import HTTPException
+from shutil import which
+import subprocess
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,6 +17,7 @@ FEED = "https://www.canada.ca/content/dam/ircc/documents/json/non_compliant.json
 TERMS = "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/terms-conditions.html"
 BASE = "https://coolcode.ca/lmiatrail/"
 ANNUAL_PATH = "compliance/decisions-by-year/"
+MAX_BYTES = 16 * 1024 * 1024
 
 
 class PlainText(HTMLParser):
@@ -57,10 +61,30 @@ def normalize(records):
     return sorted(rows, key=lambda r: r["day"] or "", reverse=True)
 
 
+def fetch_decisions():
+    agent = "CoolCode LMIA Trail (+https://coolcode.ca/lmiatrail/)"
+    try:
+        with urlopen(Request(FEED, headers={"User-Agent": agent, "Accept": "application/json"}), timeout=30) as response:
+            raw = response.read(MAX_BYTES + 1)
+    except (OSError, HTTPException):
+        if not which("curl"):
+            raise
+        print("IRCC did not complete the initial request. Retrying its JSON feed using curl.", flush=True)
+        raw = subprocess.run(
+            ["curl", "--fail", "--silent", "--show-error", "--location", "--compressed",
+             "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "15",
+             "--max-time", "60", "--retry", "2", "--retry-delay", "3", "--max-filesize", str(MAX_BYTES),
+             "--user-agent", agent, "--header", "Accept: application/json", FEED],
+            check=True, stdout=subprocess.PIPE, timeout=200,
+        ).stdout
+    if len(raw) > MAX_BYTES:
+        raise ValueError("IRCC decision response exceeds the size limit")
+    return raw
+
+
 def refresh(raw=None):
     if raw is None:
-        with urlopen(Request(FEED, headers={"User-Agent":"CoolCode.ca public data"}), timeout=90) as response:
-            raw = response.read()
+        raw = fetch_decisions()
     rows = normalize(json.loads(raw.decode("utf-8-sig"))["list"])
     data = {"checked_at":datetime.now(timezone.utc).isoformat(timespec="seconds"), "count":len(rows), "rows":rows}
     path = ROOT / "web/data/compliance.json"

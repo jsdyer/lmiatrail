@@ -3,6 +3,12 @@ on:
   schedule:
     - cron: '23 9 * * 3'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/refresh.py
+      - scripts/compliance.py
+      - .github/workflows/refresh.yml
 concurrency:
   group: esdc-refresh
   cancel-in-progress: false
