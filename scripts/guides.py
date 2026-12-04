@@ -36,6 +36,8 @@ def unpack(stage, entry):
     data = json.loads(raw)
     if tuple(data["fields"]) != FIELDS or len(data["records"]) != entry["row_count"]:
         raise ValueError("Unexpected record layout or incomplete file")
+    if sum(record[-2] for record in data["records"]) != entry["lmias"]:
+        raise ValueError("Quarter LMIA totals do not reconcile")
     rows = []
     for record in data["records"]:
         p, _, _, _, o = record[:5]
@@ -46,10 +48,39 @@ def unpack(stage, entry):
     return rows
 
 
+def bar(value, high, kind):
+    label = "approved positions" if kind == "positions" else "positive LMIAs"
+    return (f'<span class="measure {kind}"><span class="track" aria-hidden="true">'
+            f'<span style="width:{100*value/high:.5f}%"></span></span>'
+            f'<strong>{value:,}<span class="sr"> {label}</span></strong></span>')
+
+
+def national_chart(stage, prefix):
+    index = json.loads((stage / "data/index.json").read_text())
+    entries = index["quarters"]
+    high = max(1, *(max(e["positions"], e["lmias"]) for e in entries))
+    peak = max(entries, key=lambda e: e["positions"])
+    bars = ''.join(
+        f'<a class="pair" href="{prefix}#quarter={e["quarter"]}"><b>{period(e["quarter"])}</b>'
+        f'<span>{bar(e["positions"], high, "positions")}{bar(e["lmias"], high, "lmias")}</span></a>'
+        for e in entries)
+    deeper = (link("places/trends/", "Compare quarters and see the source totals") if prefix == "./"
+              else link("../../#quarter=all", "Rank occupations, business locations, streams or employers"))
+    return f"""<div class="chart">
+<p class="kicker">Canada · ESDC employer lists</p>
+<h2>How many positions did Canada approve?</h2>
+<p>Approvals peaked in {period(peak['quarter'])} among the quarters shown. ESDC listed <strong>{peak['positions']:,} approved positions</strong> and {peak['lmias']:,} positive assessments that quarter.</p>
+<div class="legend"><span>Approved positions</span><span>Positive LMIAs</span></div>
+{bars}</div>
+<p>Choose a quarter to see its employers. Both bars start at zero and use the same scale. Each quarter covers three months from January to March (Q1) through October to December (Q4).</p>
+<p>{deeper} · ESDC files checked {escape(index["checked_at"][:10])}</p>"""
+
+
 def table(col, caption, pairs):
+    high = max([1] + [value for _,value in pairs])
     return ('<div class="table-wrap"><table><caption>' + escape(caption) + '</caption><thead><tr><th scope="col">'
             + escape(col) + '</th><th scope="col">Approved positions</th></tr></thead><tbody>'
-            + ''.join(f'<tr><th scope="row">{label}</th><td>{value:,}</td></tr>' for label, value in pairs)
+            + ''.join(f'<tr><th scope="row">{label}</th><td>{bar(value, high, "positions")}</td></tr>' for label, value in pairs)
             + '</tbody></table></div>')
 
 
@@ -71,6 +102,22 @@ def render_guides(stage, tool, config):
     def make(path, title, description, body, prefix):
         canonical = base + path
         tags = f'<link rel="canonical" href="{escape(canonical)}"><meta property="og:url" content="{escape(canonical)}">' if tool["source"] == f'https://github.com/jsdyer/{tool["id"]}' else ''
+        if tags:
+            crumbs = [("LMIA Trail", base)]
+            if path != directory:
+                crumbs.append(("Published summaries", base + directory))
+            crumbs.append((title, canonical))
+            schema = {"@context": "https://schema.org", "@type": "WebPage", "url": canonical,
+                      "name": title, "description": description, "inLanguage": "en-CA",
+                      "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
+                          {"@type": "ListItem", "position": i, "name": n, "item": u}
+                          for i,(n,u) in enumerate(crumbs,1)]}}
+            encoded = json.dumps(schema).replace("<", r"\u003c")
+            tags += (f'<meta property="og:title" content="{escape(title)} · LMIA Trail">'
+                     f'<meta property="og:description" content="{escape(description)}">'
+                     '<meta property="og:type" content="website"><meta name="twitter:card" content="summary">'
+                     '<meta property="og:image" content="https://coolcode.ca/assets/coolcode-share.png">'
+                     f'<script type="application/ld+json">{encoded}</script>')
         html = f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} · LMIA Trail</title><meta name="description" content="{escape(description, quote=True)}">{tags}
 <link rel="stylesheet" href="{prefix}style.css"></head><body><a class="skip" href="#main">Skip to results</a>
@@ -109,7 +156,7 @@ The list excludes personal names and cannot establish whether a work permit was 
                 code, _, label = occupation.partition("-")
                 anchor = link(search("../../", **(filters | {"noc": code})), label + " (" + code + ")") if code.isdigit() else escape(occupation.replace("(blank)", "Occupation unspecified"))
                 pairs.append((anchor,n))
-            body += '<section><h2>Which occupations appear most often?</h2>' + table("Occupation", "Largest published position totals", pairs) + '</section>'
+            body += '<section><h2>Which occupations account for the most approved positions?</h2>' + table("Occupation", "Largest published position totals", pairs) + '</section>'
         if group != "Business locations":
             counts = Counter()
             for _, region, _, n in subset:
@@ -142,6 +189,18 @@ The list excludes personal names and cannot establish whether a work permit was 
     if len(paths) != len(set(paths)):
         raise ValueError("Guide slugs collide")
     body = ''.join(f'<section><h2>{label}</h2><ul class="link-list">' + ''.join('<li>' + link(k+"/",name) + '</li>' for k,name in items) + '</ul></section>' for label,items in links.items())
+    trend = directory + "trends/"
+    body = '<p>' + link("trends/", "Compare positive LMIAs and approved positions by quarter") + '</p>' + body
+    workbooks = ''.join('<li>' + link(e["url"], period(e["quarter"])+" workbook") +
+                        f' · {e["row_count"]:,} published rows</li>' for e in entries)
+    make(trend, "Canadian LMIA approvals by quarter",
+         f"Compare approved positions with positive Labour Market Impact Assessments from {start} to {end}. Open any quarter to explore the employer records.",
+         national_chart(stage, "../../") +
+         '<h2>Why are there two counts?</h2><p>One positive assessment can cover several positions. '
+         'The bars sum each of the two count columns in the published employer rows. '
+         'The files contain positive decisions only, so these figures cannot give an approval rate. '
+         'Seasonal hiring can affect comparisons between adjacent quarters.</p>'
+         '<h2>Check the original spreadsheets</h2><ul>' + workbooks + '</ul>', "../../")
     make(directory, "Canadian LMIA records by place, occupation and quarter",
          f"Explore employer approvals from {start} to {end}. Select a summary to see approved positions, then open the matching employer records.", body, "../")
     from compliance import render as render_compliance
@@ -154,5 +213,5 @@ The list excludes personal names and cannot establish whether a work permit was 
     latest = entries[-1]
     intro = (f'<p>The latest workbook, {period(latest["quarter"])}, lists {latest["positions"]:,} approved positions across {latest["row_count"]:,} rows. '
              f'The lookup covers {start} through {end}.</p><ul class="link-list">' +
-             ''.join('<li>' + link(directory+k+"/", name) + '</li>' for k,name in [(latest["quarter"].lower(), "Latest quarter"), *links["Featured occupations"][:2]]) + '</ul>')
+             ''.join('<li>' + link(directory+k+"/", name) + '</li>' for k,name in [("trends", "Quarterly approval charts"), (latest["quarter"].lower(), "Latest quarter"), *links["Featured occupations"][:2]]) + '</ul>')
     return intro

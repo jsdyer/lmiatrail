@@ -34,6 +34,14 @@ class DataTests(unittest.TestCase):
             self.assertTrue(url.startswith((base+"places/", base+"compliance/")))
             html=(dist / url.removeprefix(base) / "index.html").read_text()
             self.assertIn(f'rel="canonical" href="{url}"',html)
+        self.assertIn(base + "places/trends/", urls)
+        trends = (dist / "places/trends/index.html").read_text()
+        self.assertEqual(trends.count('class="pair"'),len(entries))
+        self.assertIn('BreadcrumbList',trends)
+        for entry in entries:
+            self.assertIn(f'{entry["positions"]:,}<span class="sr"> approved positions',trends)
+            self.assertIn(f'{entry["lmias"]:,}<span class="sr"> positive LMIAs',trends)
+            self.assertIn('#quarter='+entry["quarter"],trends)
         annual = (dist / "compliance/decisions-by-year/index.html").read_text()
         data = json.loads((dist / "data/compliance.json").read_text())
         self.assertIn(f"{data['count']:,} decision records", annual)
@@ -45,9 +53,18 @@ class DataTests(unittest.TestCase):
         self.assertIn(f'{latest["positions"]:,} positions', qhtml)
         self.assertIn(latest["url"],qhtml)
         html=(dist/'places/ontario/index.html').read_text()
+        self.assertIn('class="measure positions"',html)
         self.assertIn("province=Ontario",html)
         self.assertIn("noc=63200",(dist/'places/noc-63200/index.html').read_text())
         self.assertNotIn("{{",(dist/'index.html').read_text())
+
+    def test_rejects_wrong_assessment_total(self):
+        path=self.root/'web/data/index.json'
+        data=json.loads(path.read_text())
+        data["quarters"][0]["lmias"]+=1
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError,"LMIA totals"):
+            build(self.root)
 
     def test_extra_occupation_does_not_require_code_change(self):
         config = self.root/"data/sources.json"

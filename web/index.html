@@ -1,32 +1,48 @@
 <!doctype html>
 <html lang="en-CA"><head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Canadian LMIA employer lookup by occupation and location · CoolCode</title>
+  <title>Canadian LMIA approvals by employer, occupation and quarter · CoolCode</title>
   <meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css">
+  <meta property="og:image" content="https://coolcode.ca/assets/coolcode-share.png"><meta name="twitter:card" content="summary">
   <script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}
 </head><body data-tool-id="{{TOOL_ID}}">
 <a class="skip" href="#main">Skip to lookup</a>
 <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="./places/">Browse published results</a></header>
 <main id="main"><div class="intro"><p class="eyebrow">Canada / Employment disclosures</p>
-<h1>{{TITLE}}</h1><p>Which employers got approval to recruit temporary foreign workers? Search past <strong>Labour Market Impact Assessment (LMIA)</strong> decisions by trade, city or company.</p>{{COMMITMENTS}}</div>
+<h1>{{TITLE}}</h1><p>Which employers got approval to recruit temporary foreign workers? <a href="./places/trends/">Compare quarterly approvals on a chart</a> or choose an example below. One positive <strong>Labour Market Impact Assessment (LMIA)</strong> can cover several positions.</p>{{COMMITMENTS}}</div>
 
-<section id="lookup"><h2>Find approved positions</h2>
+<section id="lookup"><h2>Explore by employer, place or trade</h2>
 <form id="search-form"><label class="wide">Employer, business location, occupation or occupation code (NOC)
 <input id="terms" type="search" placeholder="Try Halifax cooks or 63200" maxlength="180"></label>
 <label>Province or territory<select id="province"><option value="">All business locations</option></select></label>
 <label>Decision period<select id="quarter"><option value="">Loading quarters…</option></select></label>
-<button id="search" type="submit" disabled>Search records</button></form>
+<button id="search" type="submit" disabled>Chart approvals</button></form>
 <div class="examples">Try all quarters
+<a href="#quarter=all">Canada</a>
+<a href="#quarter=all&amp;province=British+Columbia&amp;q=Langley">Langley, BC</a>
 <a href="#quarter=all&amp;q=Halifax+cooks">Halifax cooks</a>
 <a href="#quarter=all&amp;province=British+Columbia&amp;q=carpenters">BC carpenters</a>
 <a href="#quarter=all&amp;q=truck+drivers">Truck drivers</a></div>
-<p class="note">Approvals cannot confirm a current opening, a work permit or a hire. The address may be a head office. Checking a company? <a href="./compliance/">Look up federal findings of employer non-compliance</a> separately.</p>
-<div id="status" tabindex="-1" role="status">Choose an employer, place or occupation, or browse a published summary below.</div>
+<p class="note">These approvals can be cancelled. They cannot confirm a hire, permit or current opening. Business addresses may be head offices. <a href="./compliance/">Check employer compliance separately</a>.</p>
+<div id="national"><!-- national-chart --></div>
+<div id="status" tabindex="-1" role="status"></div>
+<div id="analysis" hidden>
+<div id="applied"></div>
+<div id="trend"></div>
+<div class="ranking">
+<h2>Which groups account for the most positions?</h2>
+<label>Group approved positions by<select id="dimension"></select></label>
+<p id="rank-note"></p>
+<div id="ranked"></div>
+<button id="expand" type="button" hidden>Show more groups</button>
+</div>
+<h2 id="records" tabindex="-1">Matching employer records</h2>
+</div>
 <div id="matches"></div><button type="button" id="more" hidden>Show 25 more rows</button></section>
 <section><h2>Explore the published lists</h2><!-- result-intro -->
 <p><a href="./places/">Browse every place, featured occupation and quarter →</a></p></section>
 <section class="sources"><h2>Source and coverage</h2><p>An LMIA looks at how hiring a foreign worker could affect jobs in Canada. This search covers positive decisions, where the expected impact is positive or neutral.</p><p>ESDC lists approved positions by employer, program stream, occupation and business address. The address can be a head office. Spellings are supplied by the publisher, and franchisees may appear under separate legal names. Personal names are excluded. A position can subsequently be cancelled.</p>
 <p>Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. <a href="https://open.canada.ca/data/en/dataset/90fed587-1364-4f33-a9ee-208181dc0b97">Official ESDC dataset and historical workbooks</a>.</p><p id="source-links"></p>
-<p>Searches run in this browser. Your search words and filter choices stay in this tab unless you share its address.</p></section>
+<p>Searches run in this browser. The address after the # stores your filters for sharing. Anyone with that link or access to your browser history can see them.</p></section>
 <noscript><p>Use the published summaries above for HTML tables without JavaScript.</p></noscript></main>
 <footer><a href="{{SOURCE_URL}}">Source code and methods</a> · {{ISSUE_LINK}}</footer></body></html>

@@ -5,3 +5,35 @@
 .examples a{padding:.4rem .75rem;border:1px solid currentColor;border-radius:2rem;text-decoration:none}
 .examples a:hover,.examples a:focus-visible{text-decoration:underline}
 #status{scroll-margin-top:3rem}
+
+.sr{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.chart,.ranking{margin:1rem 0;padding:clamp(.75rem,2vw,1.4rem);border:1px solid #afc7bd;border-radius:.4rem;background:#f5faf7}
+.chart h2,.ranking h2{font-size:clamp(1.4rem,3vw,1.92rem)}
+.chart p{max-width:69ch}
+.kicker{margin:0 0 .45rem;color:var(--green);font-weight:bold;letter-spacing:.08em;font-size:.8rem;text-transform:uppercase}
+.legend,#applied{display:flex;align-items:center;gap:.6rem 1.25rem;flex-wrap:wrap;margin:.85rem 0}
+.legend span{display:flex;align-items:center;gap:.45rem;font-size:.92rem;font-weight:650}
+.legend span:before{content:"";width:1.25rem;height:.8rem;background:#087267}
+.legend span+span:before,.lmias .track>span{background:repeating-linear-gradient(125deg,#a85015 0 5px,#c26b26 5px 8px)}
+.pair,.rank{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:.25rem 1rem;align-items:center;border-top:1px solid var(--line);padding:.55rem 0;text-decoration:none}
+a.pair b,.rank>span:first-child{text-decoration:underline;text-underline-offset:.19em}
+a.pair:hover,.rank:hover{background:#e4f0eb}
+.measure{display:grid;grid-template-columns:minmax(0,1fr) minmax(4.5rem,max-content);align-items:center;gap:.6rem;color:#19302c;text-align:right;font-variant-numeric:tabular-nums}
+.track{height:.91rem;background:#e0e9e5;display:block;border-left:1px solid #49655e}
+.track>span{display:block;height:100%;background:#087267}
+.rank{grid-template-columns:minmax(0,2fr) minmax(0,3fr) 4.4rem;overflow-wrap:anywhere}
+.rank small{text-align:right;font-variant-numeric:tabular-nums;font-size:.94rem}
+.ranking label{max-width:22rem}
+#applied{overflow-wrap:anywhere}
+#applied p{margin:0;font-weight:650}
+#applied button,#expand{color:var(--green);background:white}
+#records{margin-top:2rem;scroll-margin-top:1rem}
+.table-wrap td{width:54%}
+.table-wrap th{overflow-wrap:anywhere}
+@media(max-width:40rem){
+  .rank{grid-template-columns:minmax(0,1fr) 3.8rem;gap:.2rem .35rem}
+  .rank>span:first-child{grid-column:1/-1}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .measure{gap:.25rem;grid-template-columns:minmax(0,1fr) minmax(3.6rem,max-content)}
+  .chart,.ranking{margin-inline:-.35rem}
+}

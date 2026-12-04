@@ -1,13 +1,15 @@
 {
   "id": "lmiatrail",
   "title": "LMIA Trail",
-  "description": "Find Canadian employers approved to recruit temporary foreign workers. Search by trade, city or company and see how many positions were approved each quarter.",
+  "description": "Chart positive Canadian LMIA decisions and approved positions by quarter. Rank employers, occupations, business locations and program streams within any search.",
   "category": "disclosures",
   "tags": [
     "LMIA",
     "employers",
     "temporary foreign workers",
     "occupations",
+    "quarterly charts",
+    "approved positions",
     "Canada"
   ],
   "icon": "file-check-2",
@@ -50,6 +52,7 @@
   },
   "result_directory": {
     "path": "places/",
+    "additional_paths": ["compliance/"],
     "title": "LMIA records by place, occupation and quarter"
   }
 }

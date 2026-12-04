@@ -8,7 +8,7 @@ import shutil
 import tempfile
 from urllib.parse import urlsplit
 
-from guides import render_guides
+from guides import render_guides, national_chart
 from search_metadata import add_search_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,7 +87,7 @@ def build(root=ROOT):
         if tool["result_directory"]["path"] != "places/":
             raise ValueError("Expected places/ for the results directory")
         intro = render_guides(stage, tool, config)
-        index.write_text(render_page(page.replace("<!-- result-intro -->", intro), tool, "./"), encoding="utf-8")
+        index.write_text(render_page(page.replace("<!-- result-intro -->", intro).replace("<!-- national-chart -->", national_chart(stage, "./")), tool, "./"), encoding="utf-8")
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

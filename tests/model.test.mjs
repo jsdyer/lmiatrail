@@ -12,3 +12,20 @@ test('keeps missing occupations and source counts intact',()=>{
   assert.equal(rows[1].title,'Occupation unspecified by ESDC');
   assert.equal(regionLabel(externalRegion),'Head office outside Canada');
 });
+
+import {quarterTotals, rank, groupName} from '../web/model.mjs';
+test('paired counts preserve empty quarters and distinguish assessments from positions',()=>{
+  assert.deepEqual(quarterTotals(rows,['2026Q2','2026Q3']),[
+    {quarter:'2026Q2',rows:2,positions:5,lmias:2},
+    {quarter:'2026Q3',rows:0,positions:0,lmias:0}
+  ]);
+  assert.throws(()=>quarterTotals(rows,['2026Q1']));
+});
+test('rank exact labels by all positions before pagination',()=>{
+  const many=[...rows,...Array.from({length:30},()=>({...rows[0],address:'New address'}))];
+  assert.deepEqual(rank(many,'employer'),[['Québec Café',31],['Example Inc.',4]]);
+  assert.deepEqual(rank(many,'stream'),[['Low Wage',35]]);
+  assert.deepEqual(rank(many,'occupation')[0],['Cooks (63200)',31]);
+  assert.equal(groupName({...rows[1],province:externalRegion},'region'),'Head office outside Canada');
+  assert.throws(()=>rank(rows,'search'));
+});
