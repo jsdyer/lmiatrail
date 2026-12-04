@@ -68,6 +68,13 @@ function loadPreset() {
   assign('province',params.get('province') || '','');
   assign('quarter',params.get('quarter') || index.quarters.at(-1).quarter,index.quarters.at(-1).quarter);
   if(['q','noc','province','quarter'].some(key=>params.has(key))) search();
+  else {
+    ++sequence;
+    results=[];
+    byId('matches').replaceChildren();
+    byId('more').hidden=true;
+    byId('status').textContent='Choose an employer, place or occupation, or browse a published summary below.';
+  }
 }
 async function init() {
   try {
@@ -82,6 +89,14 @@ async function init() {
     byId('search-form').addEventListener('submit',event=>{event.preventDefault();search();});
     byId('terms').addEventListener('input',()=>{exactNoc='';});
     byId('more').addEventListener('click',more);
+    for(const example of document.querySelectorAll('.examples a')) example.addEventListener('click',event=>{
+      if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if(location.hash!==example.hash) history.pushState(null,'',example.hash);
+      loadPreset();
+      byId('status').focus();
+      byId('status').scrollIntoView({block:'start'});
+    });
     window.addEventListener('hashchange',loadPreset);
     loadPreset();
   } catch {

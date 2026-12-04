@@ -1,7 +1,7 @@
 {
   "id": "lmiatrail",
   "title": "LMIA Trail",
-  "description": "Search positive LMIA approvals by employer or occupation, and look up IRCC’s separate list of employer non-compliance decisions.",
+  "description": "Find Canadian employers approved to recruit temporary foreign workers. Search by trade, city or company and see how many positions were approved each quarter.",
   "category": "disclosures",
   "tags": [
     "LMIA",

@@ -3,7 +3,7 @@
 [Search Canadian LMIA employer records](https://coolcode.ca/lmiatrail/) · [Browse published summaries](https://coolcode.ca/lmiatrail/places/)
 
 <!-- coolcode:guide -->
-Enter a legal or operating name, an occupation, a five-digit NOC code or a business location. Choose one decision quarter or search across the available archive from 2025 Q3 onward. Compare approved position counts, open the original workbook, or follow an occupation to Job Bank wages in Wage Window. An approval can be cancelled and does not establish a hire, an open job or a work permit.
+A Labour Market Impact Assessment (LMIA) considers how hiring a foreign worker could affect jobs in Canada. Try Halifax cooks or BC carpenters to see which businesses received positive decisions and how many positions were approved for each. The address may be a head office. Enter a legal or operating name, an occupation, a five-digit NOC code or a business location. Choose one decision quarter or search across the available archive from 2025 Q3 onward. Compare approved position counts, open the original workbook, or follow an occupation to Job Bank wages in Wage Window. An approval can be cancelled and does not establish a hire, an open job or a work permit.
 Use the separate IRCC lookup to search employer inspection findings under both the TFWP and the LMIA-exempt International Mobility Program. Results use the published legal and operating names.
 <!-- /coolcode:guide -->
 

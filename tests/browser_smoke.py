@@ -33,6 +33,16 @@ def main():
             assert not page.locator("#matches article").count()
             assert page.locator("#terms").bounding_box()["y"] < 844
             page.screenshot(path=str(out/"phone.png"))
+            for width in (390,1200):
+                page.set_viewport_size({"width":width,"height":844})
+                for example in page.locator(".examples a").all():
+                    example.click()
+                    expect(page.locator("#status")).to_contain_text("approved positions")
+                    assert page.locator("#quarter").input_value()=="all"
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                    page.go_back()
+                    expect(page.locator("#matches article")).to_have_count(0)
+            page.set_viewport_size({"width":390,"height":844})
             page.locator("#terms").fill("cooks")
             page.locator("#province").select_option("Ontario")
             page.locator("#search").click()

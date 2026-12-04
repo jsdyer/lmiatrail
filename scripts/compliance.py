@@ -109,7 +109,7 @@ def render(stage):
                f'published by Immigration, Refugees and Citizenship Canada. <a href="{FEED}">Official data file</a> · <a href="{TERMS}">IRCC reproduction terms</a>.</p>')
     for path,title,summary,content in [
         ("compliance/", "Search Canadian employer non-compliance decisions",
-         f"Search {len(rows):,} decisions published by IRCC by operating name, legal name or address. The latest dated decision in this copy is {max(valid)}.",
+         f"Check whether Immigration, Refugees and Citizenship Canada published a finding that an employer broke program rules. Search {len(rows):,} decisions by operating name, legal name or address. Try both names and confirm the address before identifying a business. The latest dated decision in this copy is {max(valid)}.",
          '<form id="find"><label>Employer name or location<input id="query" type="search" placeholder="e.g. Winnipeg or a business name" maxlength="200"></label>'
          '<button>Search decisions</button></form><p id="status" role="status"></p><div id="matches"></div><button id="more" type="button" hidden>Show more decisions</button>'
          f'<p><a href="./decisions-by-year/">Compare decision counts by year</a></p><script type="module" src="./search.mjs"></script>'),
