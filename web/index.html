@@ -4,12 +4,12 @@
   <title>Canadian LMIA approvals by employer, occupation and quarter · CoolCode</title>
   <meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css">
   <meta property="og:image" content="https://coolcode.ca/assets/coolcode-share.png"><meta name="twitter:card" content="summary">
-  <script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}
+  <link rel="stylesheet" href="./trail.css"><script type="module" src="./app.mjs?v=trail"></script>{{VISIT_COUNTER}}
 </head><body data-tool-id="{{TOOL_ID}}">
 <a class="skip" href="#main">Skip to lookup</a>
 <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="./places/">Browse published results</a></header>
-<main id="main"><div class="intro"><p class="eyebrow">Canada / Employment disclosures</p>
-<h1>{{TITLE}}</h1><p>Which employers got approval to recruit temporary foreign workers? <a href="./places/trends/">Compare quarterly approvals on a chart</a> or choose an example below. One positive <strong>Labour Market Impact Assessment (LMIA)</strong> can cover several positions.</p>{{COMMITMENTS}}</div>
+<main id="main"><div class="intro"><div class="landscape" aria-hidden="true"></div><p class="eyebrow">Canada · Employer records</p>
+<h1>{{TITLE}}</h1><p>Which employers received positive Labour Market Impact Assessments (LMIAs) to recruit temporary foreign workers?</p></div>
 
 <section id="lookup"><h2>Explore by employer, place or trade</h2>
 <form id="search-form"><label class="wide">Employer, business location, occupation or occupation code (NOC)
@@ -23,7 +23,8 @@
 <a href="#quarter=all&amp;q=Halifax+cooks">Halifax cooks</a>
 <a href="#quarter=all&amp;province=British+Columbia&amp;q=carpenters">BC carpenters</a>
 <a href="#quarter=all&amp;q=truck+drivers">Truck drivers</a></div>
-<p class="note">These approvals can be cancelled. They cannot confirm a hire, permit or current opening. Business addresses may be head offices. <a href="./compliance/">Check employer compliance separately</a>.</p>
+<p class="note">One positive LMIA can cover several positions. <a href="./places/trends/">Compare quarterly approvals on a chart</a>. These approvals can be cancelled. They cannot confirm a hire, permit or current opening. Business addresses may be head offices. <a href="./compliance/">Check employer compliance separately</a>.</p>
+{{COMMITMENTS}}
 <div id="national"><!-- national-chart --></div>
 <div id="status" tabindex="-1" role="status"></div>
 <div id="analysis" hidden>
@@ -36,7 +37,17 @@
 <div id="ranked"></div>
 <button id="expand" type="button" hidden>Show more groups</button>
 </div>
-<h2 id="records" tabindex="-1">Matching employer records</h2>
+<div class="record-head">
+  <h2 id="records" tabindex="-1">Matching employer records</h2>
+  <label id="order-label">Order rows by
+    <select id="order">
+      <option value="positions">Most approved positions</option>
+      <option value="quarter">Newest decision quarter</option>
+      <option value="employer">Employer name A–Z</option>
+    </select>
+  </label>
+</div>
+<p id="record-note">Choose an employer name to see it across all published quarters and locations. Identical names are grouped together. Spelling variants appear separately.</p>
 </div>
 <div id="matches"></div><button type="button" id="more" hidden>Show 25 more rows</button></section>
 <section><h2>Explore the published lists</h2><!-- result-intro -->

@@ -49,3 +49,13 @@ export function rank(rows, dimension) {
   }
   return [...values].sort(([a,n],[b,m]) => m-n || a.localeCompare(b,'en-CA'));
 }
+
+// Preserve the chart population and default tie breakers when sorting the visible records.
+export function orderedRows(rows, order) {
+  if (order === 'employer') {
+    const names = new Intl.Collator('en-CA', {sensitivity:'base'});
+    return [...rows].sort((a,b)=>names.compare(a.employer,b.employer));
+  }
+  if (order === 'quarter') return [...rows].sort((a,b)=>b.quarter.localeCompare(a.quarter));
+  return rows;
+}

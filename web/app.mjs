@@ -1,9 +1,9 @@
-import {decode, formatPeriod, matches, regionLabel, dimensions, groupName, quarterTotals, rank} from './model.mjs';
+import {decode, formatPeriod, matches, regionLabel, dimensions, groupName, quarterTotals, rank, orderedRows} from './model.mjs?v=trail';
 const byId = id => document.getElementById(id);
 const count = new Intl.NumberFormat('en-CA');
 const node = (tag, text) => Object.assign(document.createElement(tag), {textContent:text});
 const cache = new Map();
-let active, rankLimit=10;
+let active, ordered=[], rankLimit=10;
 let index, results = [], shown = 0, sequence = 0, exactNoc = '';
 
 function addOption(select, value, text) { select.add(new Option(text, value)); }
@@ -21,11 +21,26 @@ function loadQuarter(entry) {
   }
   return cache.get(entry.quarter);
 }
+function orderRecords() {
+  const order=byId('order').value;
+  if (order==='positions') active.delete('order');
+  else active.set('order', order);
+  ordered=orderedRows(results, order);
+  shown=0;
+  byId('matches').replaceChildren();
+  more();
+}
 function more() {
   const fragment=document.createDocumentFragment();
-  for (const row of results.slice(shown, shown+25)) {
+  for (const row of ordered.slice(shown, shown+25)) {
     const article=node('article','');
-    article.append(node('h3',row.employer),node('strong',count.format(row.positions) + (row.positions === 1 ? ' approved position':' approved positions')),
+    const title=node('h3','');
+    const params=new URLSearchParams({quarter:'all','only-employer':row.employer, group:'occupation'});
+    if (byId('order').value!=='positions') params.set('order', byId('order').value);
+    const employerLink=link('#'+params,row.employer);
+    employerLink.title='Show this employer name across all quarters';
+    title.append(employerLink);
+    article.append(title,node('strong',count.format(row.positions) + (row.positions === 1 ? ' approved position':' approved positions')),
       node('p',row.address + ' · ' + regionLabel(row.province)),
       node('p',row.title + (row.noc ? ' (NOC '+row.noc+')' : '') + ' · '+row.stream),
       node('p',formatPeriod(row.quarter)+' · Approved LMIAs in this row: '+count.format(row.lmias)));
@@ -116,6 +131,7 @@ function drawRank() {
 function showSelection() {
   const container=byId('applied');
   const terms=[active.get('q'),active.get('noc') && 'NOC '+active.get('noc'),active.get('province')].filter(Boolean);
+  if (active.has('only-employer')) terms.unshift(active.get('only-employer'));
   const title=node('p',terms.join(' · ') || 'All business locations');
   container.replaceChildren(title);
   for (const [key,label] of dimensions) {
@@ -156,6 +172,7 @@ async function search(params) {
       'No matching published rows in '+periods+'. Try a shorter employer name, remove a filter or choose all quarters.';
     showSelection();
     byId('trend').hidden=byId('records').hidden=document.querySelector('.ranking').hidden=!results.length;
+    byId('order-label').hidden=byId('record-note').hidden=!results.length;
     if(results.length) {
       if (!dimensions.has(params.get('group'))) {
         const varying=[...dimensions.keys()].find(key=>results.some(row=>groupName(row,key)!==groupName(results[0],key)));
@@ -163,7 +180,7 @@ async function search(params) {
       }
       drawTrend(entries);
       drawRank();
-      more();
+      orderRecords();
     }
     byId('analysis').hidden=false;
   } catch {
@@ -176,6 +193,7 @@ function loadPreset() {
   byId('terms').value=(params.get('q') || exactNoc).slice(0,180);
   const assign=(id,value,fallback)=>{const select=byId(id);select.value=value;if(select.selectedIndex<0)select.value=fallback;};
   assign('province',params.get('province') || '','');
+  assign('order',params.get('order') || 'positions','positions');
   assign('quarter',params.get('quarter') || 'all','all');
   assign('dimension',params.get('group') || 'occupation','occupation');
   if(['q','noc','province','quarter'].some(key=>params.has(key))) {
@@ -203,6 +221,7 @@ function submit(event) {
   event.preventDefault();
   const params=new URLSearchParams({quarter:byId('quarter').value});
   const terms=byId('terms').value.trim(),province=byId('province').value;
+  if(byId('order').value!=='positions') params.set('order',byId('order').value);
   if(province) params.set('province',province);
   if(exactNoc) params.set('noc',exactNoc);
   else if(terms) params.set('q',terms);
@@ -232,6 +251,10 @@ async function init() {
       byId('ranked').children[rankLimit-10]?.focus();
     });
     byId('terms').addEventListener('input',()=>{exactNoc='';});
+    byId('order').addEventListener('change',()=>{
+      orderRecords();
+      history.replaceState(null,'','#'+active);
+    });
     byId('more').addEventListener('click',more);
     byId('lookup').addEventListener('click',event=>{
       const a=event.target.closest('a[href^="#"]');

@@ -1,0 +1,75 @@
+/* Employment disclosures, with a harvest and construction skyline. */
+:root { --green:#52263c; --line:#dbcbc0; background:#fff7ea; color:#362337; }
+header,main,footer { width:min(100% - 2rem,72rem); }
+header { padding-block:.9rem; font-size:.92rem; font-weight:650; }
+main { padding-top:1.2rem; }
+.intro {
+  position:relative; isolation:isolate; max-width:none;
+  padding:clamp(1.4rem,3vw,2.4rem); background:#ffdfb4;
+  border-radius:.6rem .6rem 0 0; overflow:hidden;
+}
+.landscape {
+  position:absolute; right:0; bottom:0; width:58%; height:100%; z-index:-1;
+  background:url(./work.svg) bottom right / contain no-repeat;
+}
+.intro .eyebrow { margin:0; font:700 .82rem/1.3 ui-monospace,monospace; text-transform:uppercase; letter-spacing:.1em; }
+.intro h1 { color:var(--green); font-size:clamp(3.4rem,6.8vw,5.55rem); margin:.35rem 0; }
+.intro p:last-child { max-width:min(49%,48ch); font-weight:500; line-height:1.48; }
+.intro>p:not(.eyebrow) { margin-bottom:0; }
+#lookup { margin-top:0; border-radius:0 0 .55rem .55rem; border-top:0; padding:0; }
+#lookup > h2 { padding:1.3rem 1.7rem 0; background:var(--green); color:#fff5dc; margin:0; font-size:1.5rem; }
+#search-form { padding:1rem 1.7rem 1.5rem; background:var(--green); color:#ffe9d2; }
+#search-form .wide { grid-column:auto; }
+#search-form input,#search-form select { color:#362337; background:#fffef9; border:1px solid #fff; text-overflow:ellipsis; font-size:1rem; font-weight:500; }
+#search-form #search { background:#ffbe62; border-color:#ffbe62; color:#402335; font-size:1rem; }
+#search-form #search:hover:enabled { background:#ffd494; }
+#search-form :focus-visible { outline:3px solid #ffbe62; outline-offset:3px; }
+#search-form #search:focus-visible { outline-color:white; }
+#search-form :is(input,select,button) { min-height:3rem; }
+#lookup > :not(h2,form) { margin-inline:1.7rem; }
+#lookup > :last-child:not([hidden]), #national { margin-bottom:1.5rem; }
+#lookup .examples { font-weight:700; font-size:.91rem; gap:.55rem; }
+#lookup .examples a { border-radius:.3rem; border-color:#dac5ba; font-weight:600; background:#fff8ec; }
+#lookup .examples a:hover { background:#ffebc7; }
+#lookup .note { color:#59444a; background:#fff7e9; border-left:3px solid #d47c38; padding:.65rem 1rem; line-height:1.5; }
+#lookup [data-coolcode-commitments] { margin-block:.5rem; }
+#lookup .chart, #lookup .ranking { background:#fffcf5; border:1px solid var(--line); }
+#lookup .track { background:#f0e5dd; border-color:#64324e; }
+#lookup .legend span:first-child::before, #lookup .track > span { background:#633552; }
+#lookup .legend span+span::before, #lookup .lmias .track > span { background:repeating-linear-gradient(125deg,#be5223 0 5px,#dc7337 5px 8px); }
+#lookup :is(a.pair,.rank):hover { background:#ffedda; }
+#status, #terms, #records { scroll-margin-top:7rem; }
+.record-head { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; justify-content:space-between; }
+.record-head h2 { margin:0; }
+#record-note { font-size:.9rem; color:#5d4855; }
+#matches { padding-bottom:1rem; }
+#matches article { overflow-wrap:anywhere; }
+#matches article h3 a { text-decoration-thickness:1px; }
+#lookup #more { margin-bottom:1.5rem; }
+@media (min-width:1060px) {
+  #search-form { grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto; }
+  #search-form label { font-size:.86rem; }
+}
+@media (max-width:1059px) {
+  #search-form .wide { grid-column:1/-1; }
+}
+@media (max-width:850px) {
+  .intro p:last-child { max-width:55%; }
+  .landscape { width:52%; }
+  .intro>p:nth-of-type(2) { font-size:1rem; }
+}
+@media (max-width:660px) {
+  main { padding-top:.65rem; }
+  header { font-size:.82rem; padding-block:.7rem; }
+  .intro { padding:1.1rem 1rem clamp(5.4rem,27vw,9.5rem); }
+  .intro .eyebrow { font-size:.73rem; }
+  .intro h1 { font-size:clamp(2.7rem,10vw,3.5rem); }
+  .intro p:last-child { max-width:100%; }
+  .landscape { width:88%; max-height:clamp(5.4rem,27vw,9.5rem); }
+  #lookup > h2 { font-size:1.27rem; padding:1.1rem 1rem 0; }
+  #search-form { grid-template-columns:minmax(0,1fr); gap:.65rem; padding:.9rem 1rem 1.1rem; }
+  #lookup > :not(h2,form) { margin-inline:1rem; }
+  #lookup .examples a { display:inline-flex; align-items:center; min-height:2.65rem; }
+  #lookup .examples { font-size:.85rem; }
+  #order-label { width:100%; }
+}

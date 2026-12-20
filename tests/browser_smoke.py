@@ -82,6 +82,17 @@ def main():
             first=page.locator("#matches article").first
             expect(first).to_contain_text("Ontario")
             expect(first).to_contain_text("Cooks")
+            page.select_option('#order','quarter')
+            assert 'order=quarter' in page.url
+            name=first.locator('h3').inner_text()
+            first.locator('h3 a').click()
+            expect(page.locator('#applied p')).to_contain_text(name)
+            assert 'only-employer=' in page.url and page.input_value('#quarter')=='all'
+            assert all(text==name for text in page.locator('#matches h3').all_inner_texts())
+            page.go_back()
+            expect(page.locator('#terms')).to_have_value('cooks')
+            expect(page.locator('#order')).to_have_value('quarter')
+            expect(page.locator('#province')).to_have_value('Ontario')
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             page.locator("#terms").fill("<img src=x onerror=alert(1)>")
             page.locator("#search").click()
