@@ -8,7 +8,7 @@ import shutil
 import tempfile
 from urllib.parse import urlsplit
 
-from guides import render_guides, national_chart
+from guides import JOB_OFFER_CHECK, render_guides, national_chart
 from search_metadata import add_search_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +45,7 @@ def metadata(root=ROOT):
 
 def render_page(page, tool, asset_prefix):
     page = page.replace("{{ASSET_PREFIX}}", asset_prefix)
+    page = page.replace("{{JOB_OFFER_CHECK}}", JOB_OFFER_CHECK)
     for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
         placeholder = "{{" + token + "}}"
         if placeholder not in page:

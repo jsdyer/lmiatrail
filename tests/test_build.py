@@ -30,10 +30,19 @@ class DataTests(unittest.TestCase):
         base = "https://coolcode.ca/lmiatrail/"
         urls = [x[0].text for x in ET.parse(dist / "sitemap.xml").getroot()]
         self.assertEqual(len(urls),len(set(urls)))
+
+        def check_offer_guidance(html):
+            self.assertEqual(html.count('id="job-offer"'), 1)
+            self.assertIn("https://antifraudcentre-centreantifraude.ca/scams-fraudes/job-emploi-eng.htm", html)
+            self.assertIn("https://www.canada.ca/en/employment-social-development/services/foreign-workers/protected-rights.html", html)
+
+        check_offer_guidance((dist / "index.html").read_text())
         for url in urls:
             self.assertTrue(url.startswith((base+"places/", base+"compliance/")))
             html=(dist / url.removeprefix(base) / "index.html").read_text()
             self.assertIn(f'rel="canonical" href="{url}"',html)
+            if url.startswith(base + "places/"):
+                check_offer_guidance(html)
         self.assertIn(base + "places/trends/", urls)
         trends = (dist / "places/trends/index.html").read_text()
         self.assertEqual(trends.count('class="pair"'),len(entries))

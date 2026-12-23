@@ -9,6 +9,16 @@ import xml.etree.ElementTree as ET
 from refresh import FIELDS, EXTERNAL_REGION
 
 
+JOB_OFFER_CHECK = """<details id="job-offer">
+<summary>A match can’t verify a job offer. How to check with the employer</summary>
+<p>Someone posing as a recruiter can copy the employer name, location and occupation from this list. Even an exact match can’t prove an LMIA letter is genuine.</p>
+<p>Find the employer’s official website without using links in the offer. Call the number listed there and ask, “Did you offer me this job, and does this recruiter represent you?”</p>
+<p>Keep ID documents private until you know who you’re dealing with. Never pay for a job or reimburse recruitment fees. Work permit, medical exam and biometrics fees are separate.</p>
+<p><a href="https://antifraudcentre-centreantifraude.ca/scams-fraudes/job-emploi-eng.htm" referrerpolicy="no-referrer">Canadian Anti-Fraud Centre advice on job scams</a> ·
+<a href="https://www.canada.ca/en/employment-social-development/services/foreign-workers/protected-rights.html" referrerpolicy="no-referrer">ESDC guide to temporary foreign workers’ rights</a></p>
+</details>"""
+
+
 def link(href, text):
     return f'<a href="{escape(href, quote=True)}">{escape(text)}</a>'
 
@@ -126,6 +136,7 @@ def render_guides(stage, tool, config):
 <section class="sources"><h2>Read these figures</h2><p>Each position was approved on a positive Labour Market Impact Assessment.
 The records describe the employer’s business address, which can differ from the worksite. Approvals can be cancelled.
 The list excludes personal names and cannot establish whether a work permit was issued or a person was hired.</p>
+{JOB_OFFER_CHECK}
 <p>Source checked {escape(index["checked_at"][:10])}. {source}. {licence}.</p></section></main>
 <footer>{link(prefix, "Search LMIA Trail")} · {link(prefix + directory, "Browse all summaries")}</footer></body></html>"""
         dest = stage / path

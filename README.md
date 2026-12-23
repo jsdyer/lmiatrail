@@ -11,6 +11,8 @@ Use the separate IRCC lookup to search employer inspection findings under both t
 
 ## Data and interpretation
 
+A matching record cannot verify a job offer or LMIA letter. The [job offer guidance](https://coolcode.ca/lmiatrail/#job-offer) also appears on published summaries and works without JavaScript. Find the employer’s official number independently and ask whether they made the offer and authorized the recruiter. See the [Canadian Anti-Fraud Centre’s guidance on job scams](https://antifraudcentre-centreantifraude.ca/scams-fraudes/job-emploi-eng.htm) and [ESDC’s guide to temporary foreign workers’ rights](https://www.canada.ca/en/employment-social-development/services/foreign-workers/protected-rights.html).
+
 Employment and Social Development Canada publishes [positive LMIA employer workbooks](https://open.canada.ca/data/en/dataset/90fed587-1364-4f33-a9ee-208181dc0b97) under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). Each row identifies the employer as recorded, the business address, program stream, occupation and two distinct counts. One assessment can cover multiple approved positions. Search and summaries total the published positions. ESDC excludes personal names, and employer names can vary across records. The business address may be a head office, including one outside Canada, and may differ from the worksite. We preserve ESDC’s spelling. A search for a brand may miss an independently named franchisee. Blank occupation values remain searchable under the other fields. The official catalogue links earlier periods beyond this tool’s archive.
 
 ## Reading the charts

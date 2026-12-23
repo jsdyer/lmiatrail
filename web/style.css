@@ -5,6 +5,9 @@
 .examples a{padding:.4rem .75rem;border:1px solid currentColor;border-radius:2rem;text-decoration:none}
 .examples a:hover,.examples a:focus-visible{text-decoration:underline}
 #status{scroll-margin-top:3rem}
+#job-offer{scroll-margin-top:7rem;margin-block:.75rem;padding-inline:.85rem;border-left:3px solid var(--green);background:#fff8ec}
+#job-offer summary{padding-block:.65rem;color:var(--green);font-weight:650;cursor:pointer}
+#job-offer p{max-width:76ch;margin:0;padding-bottom:.75rem}
 
 .sr{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 .chart,.ranking{margin:1rem 0;padding:clamp(.75rem,2vw,1.4rem);border:1px solid #afc7bd;border-radius:.4rem;background:#f5faf7}
