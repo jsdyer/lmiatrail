@@ -3,6 +3,16 @@
   "dataset": "https://open.canada.ca/data/en/dataset/90fed587-1364-4f33-a9ee-208181dc0b97",
   "licence": "https://open.canada.ca/en/open-government-licence-canada",
   "first_quarter": "2025Q3",
+  "opening_comparison": {
+    "quarter": "2026Q2",
+    "pairs": {
+      "sea": ["72602", "94142"],
+      "design": ["21233", "95107"],
+      "food": ["21221", "95106"],
+      "stage": ["55109", "85121"],
+      "stars": ["21100", "65211"]
+    }
+  },
   "occupation_guides": [
     "85101",
     "85103",

@@ -109,8 +109,9 @@ def render(stage):
                f'published by Immigration, Refugees and Citizenship Canada. <a href="{FEED}">Official data file</a> · <a href="{TERMS}">IRCC reproduction terms</a>.</p>')
     for path,title,summary,content in [
         ("compliance/", "Search Canadian employer non-compliance decisions",
-         f"Check whether Immigration, Refugees and Citizenship Canada published a finding that an employer broke program rules. Search {len(rows):,} decisions by operating name, legal name or address. Try both names and confirm the address before identifying a business. The latest dated decision in this copy is {max(valid)}.",
-         '<form id="find"><label>Employer name or location<input id="query" type="search" placeholder="e.g. Winnipeg or a business name" maxlength="200"></label>'
+         f"Search {len(rows):,} decisions published by Immigration, Refugees and Citizenship Canada (IRCC). The latest dated decision here is {max(valid)}.",
+         '<p>Check the operating name, legal name and address. An empty result doesn’t prove compliance.</p>'
+         '<form id="find"><label>Employer name or location<input id="query" type="search" placeholder="Try Winnipeg or a name" maxlength="200"></label>'
          '<button>Search decisions</button></form><p id="status" role="status"></p><div id="matches"></div><button id="more" type="button" hidden>Show more decisions</button>'
          f'<p><a href="./decisions-by-year/">Compare decision counts by year</a></p><script type="module" src="./search.mjs"></script>'),
         (ANNUAL_PATH, "Canadian employer non-compliance decisions by year",
@@ -120,8 +121,8 @@ def render(stage):
          'An employer can appear more than once. The number of decisions alone cannot measure the share of employers that complied.</p><a href="../">Search individual findings</a>')]:
         depth = "../" * path.count("/")
         head = f'<title>{title} · LMIA Trail</title><meta name="description" content="{escape(summary)}"><link rel="canonical" href="{BASE+path}">'
-        body = f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}<link rel="stylesheet" href="{depth}style.css"></head>
-<body><header><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{depth}">LMIA Trail</a></header><main><h1>{title}</h1><p>{summary}</p>{scope}{content}<section><h2>Source and coverage</h2>{sources}</section>
+        body = f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}<link rel="icon" href="{depth}favicon.svg"><link rel="stylesheet" href="{depth}style.css"><link rel="stylesheet" href="{depth}records.css"></head>
+<body><a class="skip" href="#main">Skip to decisions</a><header><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{depth}">LMIA Trail</a></header><main id="main"><p class="eyebrow">IRCC · Inspection findings</p><h1>{title}</h1><p>{summary}</p>{content}<section><h2>Source and coverage</h2>{scope}{sources}</section>
 <p><a href="{depth}">Search ESDC’s positive LMIA approvals</a> · <a href="/ask/#employer-compliance">Ask the Record</a></p></main></body></html>'''
         dest = stage / path
         dest.mkdir(parents=True, exist_ok=True)

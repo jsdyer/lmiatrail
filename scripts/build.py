@@ -103,7 +103,8 @@ def build(root=ROOT):
         config = json.loads((root / "data/sources.json").read_text())
         if tool["result_directory"]["path"] != "places/":
             raise ValueError("Expected places/ for the results directory")
-        intro = render_guides(stage, tool, config)
+        intro, contrast = render_guides(stage, tool, config)
+        page = page.replace("<!-- comparison -->", contrast)
         index.write_text(render_page(page.replace("<!-- result-intro -->", intro).replace("<!-- national-chart -->", national_chart(stage, "./")), tool, "./"), encoding="utf-8")
         (stage / ".nojekyll").touch()
         add_tool_navigation(stage)

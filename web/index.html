@@ -4,27 +4,36 @@
   <title>Canadian LMIA approvals by employer, occupation and quarter · CoolCode</title>
   <meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css">
   <meta property="og:image" content="https://coolcode.ca/assets/coolcode-share.png"><meta name="twitter:card" content="summary">
-  <link rel="stylesheet" href="./trail.css"><script type="module" src="./app.mjs?v=trail"></script>{{VISIT_COUNTER}}
+  <link rel="icon" href="./favicon.svg"><link rel="stylesheet" href="./trail.css?v=pairs"><script type="module" src="./app.mjs?v=pairs"></script>{{VISIT_COUNTER}}
 </head><body data-tool-id="{{TOOL_ID}}">
 <a class="skip" href="#main">Skip to lookup</a>
 <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="./places/">Browse published results</a></header>
-<main id="main"><div class="intro"><div class="landscape" aria-hidden="true"></div><p class="eyebrow">Canada · Employer records</p>
-<h1>{{TITLE}}</h1><p>Which employers received positive Labour Market Impact Assessments (LMIAs) to recruit temporary foreign workers?</p></div>
-
-<section id="lookup"><h2>Explore by employer, place or trade</h2>
-<form id="search-form"><label class="wide">Employer, business location, occupation or occupation code (NOC)
-<input id="terms" type="search" placeholder="Try Halifax cooks or 63200" maxlength="180"></label>
-<label>Province or territory<select id="province"><option value="">All business locations</option></select></label>
-<label>Decision period<select id="quarter"><option value="">Loading quarters…</option></select></label>
-<button id="search" type="submit" disabled>Chart approvals</button></form>
+<main id="main"><section id="lookup" aria-label="LMIA search and comparison">
+<div class="opening">
+<div class="search-box">
+<div class="intro"><div class="landscape" aria-hidden="true"></div>
+<h1>{{TITLE}}</h1>
+<p>Who got approval to recruit temporary foreign workers?</p>
+</div>
+<form id="search-form">
+<label for="terms">Employer, place, occupation or code</label>
+<div class="quick"><input id="terms" type="search" placeholder="Try Halifax cooks" maxlength="180" aria-describedby="privacy"><button id="search" type="submit" disabled>Search</button></div>
+<details id="filters"><summary>Location and quarter</summary>
+<div><label>Province or territory<select id="province"><option value="">All business locations</option></select></label>
+<label>Decision period<select id="quarter"><option value="">Loading quarters…</option></select></label></div></details>
+<small id="privacy">Your search appears in the link.</small>
+</form>
+{{COMMITMENTS}}
+</div>
+<!-- comparison -->
+</div>
 <div class="examples">Try all quarters
 <a href="#quarter=all">Canada</a>
 <a href="#quarter=all&amp;province=British+Columbia&amp;q=Langley">Langley, BC</a>
 <a href="#quarter=all&amp;q=Halifax+cooks">Halifax cooks</a>
 <a href="#quarter=all&amp;province=British+Columbia&amp;q=carpenters">BC carpenters</a>
 <a href="#quarter=all&amp;q=truck+drivers">Truck drivers</a></div>
-<p class="note">One positive LMIA can cover several positions. <a href="./places/trends/">Compare quarterly approvals on a chart</a>. These approvals can be cancelled. They cannot confirm a hire, permit or current opening. Business addresses may be head offices. <a href="./compliance/">Check employer compliance separately</a>.</p>
-{{COMMITMENTS}}
+<p class="note">A Labour Market Impact Assessment (LMIA) can cover several positions. <a href="./places/trends/">Compare quarterly approvals on a chart</a>. These approvals can be cancelled. They cannot confirm a hire, permit or current opening. Business addresses may be head offices. <a href="./compliance/">Check employer compliance separately</a>.</p>
 <div id="status" tabindex="-1" role="status"></div>
 {{JOB_OFFER_CHECK}}
 <div id="national"><!-- national-chart --></div>

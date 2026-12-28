@@ -5,7 +5,7 @@
 Order matching records by approved positions, employer name or newest decision quarter. The chart still covers every matching row. Selecting a linked employer name starts a separate search across all quarters and business locations using its exact published spelling. Back returns to the earlier filters and row order.
 
 <!-- coolcode:guide -->
-A Labour Market Impact Assessment (LMIA) considers how hiring a foreign worker could affect jobs in Canada. Open the quarterly chart to see how one positive assessment can cover several positions. Try Halifax cooks, BC carpenters or Langley. Choose a quarter, then rank matching positions by occupation, employer name, business location or program stream. Select any bar to see the underlying records. The address may be a head office. Enter a legal or operating name, an occupation, a five-digit NOC code or a business location. Choose one decision quarter or search across the available archive from 2025 Q3 onward. Compare approved position counts, open the original workbook, or follow an occupation to Job Bank wages in Wage Window. An approval can be cancelled and does not establish a hire, an open job or a work permit.
+A Labour Market Impact Assessment (LMIA) considers how hiring a foreign worker could affect jobs in Canada. In April–June 2026, deck officers and fish and seafood plant workers each had 25 positive LMIAs in the Canadian employer lists. Those approvals covered 36 and 471 positions respectively. Switch the chart between approvals and positions. Choose two occupations or change the quarter, then open a bar to see the employer rows. Try Halifax cooks, BC carpenters or Langley. Choose a quarter, then rank matching positions by occupation, employer name, business location or program stream. Select any bar to see the underlying records. The address may be a head office. Enter a legal or operating name, an occupation, a five-digit NOC code or a business location. Choose one decision quarter or search across the available archive from 2025 Q3 onward. Compare approved position counts, open the original workbook, or follow an occupation to Job Bank wages in Wage Window. An approval can be cancelled and does not establish a hire, an open job or a work permit.
 Use the separate IRCC lookup to search employer inspection findings under both the TFWP and the LMIA-exempt International Mobility Program. Results use the published legal and operating names.
 <!-- /coolcode:guide -->
 
@@ -17,6 +17,8 @@ Employment and Social Development Canada publishes [positive LMIA employer workb
 
 ## Reading the charts
 
+In the [two-occupation comparison](https://coolcode.ca/lmiatrail/#pair=sea&when=2026Q2), filter the positive worksheet in the selected ESDC workbook by each five-digit NOC in Occupation (E). Sum Approved LMIAs (G) and Approved Positions (H) separately. In 2026 Q2, code 72602 spans seven rows and 94142 spans 23. The two bars use a shared zero and the larger displayed total. A dash means no published row for that occupation and quarter. Rows without codes stay in the lookup and national totals. The browser link records the pair, decision quarter and measure.
+
 The [quarterly comparison](https://coolcode.ca/lmiatrail/places/trends/) sums the two published count columns separately. Each pair uses the same zero and maximum as every other pair in that chart. These employer lists cover positive assessments only. Neither an approval rate nor a count of unique people can be calculated from these totals. Seasonal work can shift quarter-to-quarter counts.
 
 The interactive charts include every matching row before pagination. A quarter with no matching row is labelled explicitly. Empty searches and failed downloads never draw a zero. Ranking bars use the largest displayed total as their maximum. Shares use all matching positions, including groups below the first ten, and round to one decimal place. Employer names are grouped as published, across addresses. This can combine unrelated businesses or separate spelling variants. An occupation group uses the displayed title and code. Business location groups use the province, territory or overseas head office category.
@@ -24,6 +26,8 @@ The interactive charts include every matching row before pagination. A quarter w
 Selecting a bar adds an exact filter and updates the shareable fragment. Remove it above the chart, go back, or submit the search form for a fresh search. The generated place, occupation and quarter pages retain numeric tables with bars scaled within each table. The national comparison and summaries work without JavaScript. All are rebuilt with the sitemap on each deployment.
 
 ## Expand or customize
+
+In `data/sources.json`, set `opening_comparison.quarter` to a collected quarter. Add a named pair such as `"kitchen": ["63200", "63202"]` to `opening_comparison.pairs`. The first pair opens by default. Each pair needs distinct codes present in the starting quarter. Visitors can choose any two codes in the archive, independent of these examples. Run the checks and build below, then push the checked changes to main for Pages. No new collection is required for a pair already in the archive.
 
 Edit `data/sources.json` to add NOC codes to `occupation_guides` or change the earliest supported quarter. The collector requires contiguous English quarterly XLSX resources with the supported NOC 2021 layout. It checks every included file and retains older collected quarters as the archive grows. To extend into an older schema, add explicit mappings and corresponding tests. The collector stops if a previously listed quarter disappears or required workbook fields change.
 
@@ -35,6 +39,6 @@ The build uses Python’s standard library and the checked data in `web/data/`. 
 
 Edit the example links in `web/index.html` to add another starting search. Copy the fragment from a tested lookup, escape ampersands in HTML, and rerun the browser test.
 
-Inputs are processed locally. A query is stored in the URL fragment so it can be shared without including it in an HTTP request. The page downloads a first-party static data file only for each selected quarter. No accounts, saved searches, ads or sponsored rankings.
+Inputs are processed locally. A query is stored in the URL fragment so it can be shared without including it in an HTTP request. The opening page includes occupation totals by quarter. A search downloads first-party employer records for the selected quarters. No accounts, saved searches, ads or sponsored rankings.
 
 IRCC’s employer findings are checked with `python scripts/compliance.py` during the existing weekly refresh. Source text, attribution, reproduction terms and check date appear on both compliance pages. Keep these records separate from ESDC approvals.

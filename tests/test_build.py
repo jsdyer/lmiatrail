@@ -8,6 +8,7 @@ import unittest
 import xml.etree.ElementTree as ET
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from build import ROOT, build
+from contrast import add_occupation, comparison
 from refresh import quarters, refresh
 
 
@@ -67,6 +68,25 @@ class DataTests(unittest.TestCase):
         self.assertIn("noc=63200",(dist/'places/noc-63200/index.html').read_text())
         self.assertNotIn("{{",(dist/'index.html').read_text())
 
+    def test_two_counts_per_occupation(self):
+        summary = {}
+        for title, lmias, positions in [("11111-People", 3, 7), ("11111-People", 1, 2),
+                                        ("22222-Another", 4, 6), ("(blank)", 1, 1)]:
+            add_occupation(summary, "2026Q2", title, lmias, positions)
+        self.assertEqual(list(summary), ["11111", "22222"])
+        self.assertEqual(summary["11111"]["totals"]["2026Q2"], [4, 9, 2])
+        entry = [{"quarter":"2026Q2", "url":"https://example.com/book.xlsx"}]
+        cfg = {"quarter":"2026Q2", "pairs":{"two":["11111", "22222"]}}
+        chart = comparison(summary, cfg, entry)
+        self.assertIn('<strong>9</strong>', chart)
+        self.assertIn('4 positive LMIAs', chart)
+        for codes in [["11111","11111"],["11111","99999"]]:
+            cfg["pairs"]["two"] = codes
+            with self.assertRaisesRegex(ValueError, "two distinct"):
+                comparison(summary, cfg, entry)
+        with self.assertRaisesRegex(ValueError, "available comparison"):
+            comparison(summary, cfg, [])
+
     def test_rejects_wrong_assessment_total(self):
         path=self.root/'web/data/index.json'
         data=json.loads(path.read_text())
@@ -79,9 +99,14 @@ class DataTests(unittest.TestCase):
         config = self.root/"data/sources.json"
         data=json.loads(config.read_text())
         data["occupation_guides"].append("85100")
+        data["opening_comparison"]["pairs"]["kitchen"] = ["63200","63202"]
         config.write_text(json.dumps(data))
         build(self.root)
         self.assertTrue((self.root/"dist/places/noc-85100/index.html").exists())
+        root = (self.root/"dist/index.html").read_text()
+        payload = json.loads(re.search(r'id="comparison-data">(.*?)</script>', root)[1])
+        self.assertEqual(payload["config"]["pairs"]["kitchen"], ["63200","63202"])
+        self.assertIn("63202", payload["jobs"])
 
     def test_corrupt_shard_preserves_previous_build(self):
         build(self.root)

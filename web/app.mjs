@@ -1,4 +1,6 @@
+import {setupComparison} from './comparison.mjs';
 import {decode, formatPeriod, matches, regionLabel, dimensions, groupName, quarterTotals, rank, orderedRows} from './model.mjs?v=trail';
+const comparison = setupComparison();
 const byId = id => document.getElementById(id);
 const count = new Intl.NumberFormat('en-CA');
 const node = (tag, text) => Object.assign(document.createElement(tag), {textContent:text});
@@ -44,7 +46,11 @@ function more() {
       node('p',row.address + ' · ' + regionLabel(row.province)),
       node('p',row.title + (row.noc ? ' (NOC '+row.noc+')' : '') + ' · '+row.stream),
       node('p',formatPeriod(row.quarter)+' · Approved LMIAs in this row: '+count.format(row.lmias)));
-    if (row.noc) article.append(link('/wagewindow/?noc='+row.noc,'Compare wages for this occupation'));
+    const sheet=index.quarters.find(entry=>entry.quarter===row.quarter);
+    const evidence=node('p','');
+    evidence.append(link(sheet.url,formatPeriod(row.quarter)+' workbook (XLSX)'));
+    if (row.noc) evidence.append(' · ',link('/wagewindow/?noc='+row.noc,'Compare wages for this occupation'));
+    article.append(evidence);
     fragment.append(article);
   }
   byId('matches').append(fragment);
@@ -130,7 +136,9 @@ function drawRank() {
 }
 function showSelection() {
   const container=byId('applied');
-  const terms=[active.get('q'),active.get('noc') && 'NOC '+active.get('noc'),active.get('province')].filter(Boolean);
+  const code=active.get('noc');
+  const occupation=code && (results.length ? results[0].title+' (NOC '+code+')' : 'NOC '+code);
+  const terms=[active.get('q'),occupation,active.get('province')].filter(Boolean);
   if (active.has('only-employer')) terms.unshift(active.get('only-employer'));
   const title=node('p',terms.join(' · ') || 'All business locations');
   container.replaceChildren(title);
@@ -141,7 +149,8 @@ function showSelection() {
   const edit=node('button','Edit search');
   edit.type='button';
   edit.onclick=()=>byId('terms').focus();
-  container.append(link('#quarter=all','Start over with Canada'),edit);
+  const back=link(comparison.hash,'Compare occupations');
+  container.append(link('#quarter=all','Start over with Canada'),edit,back);
   if (results.length) {
     const skip=node('button','Go to employer records');
     skip.type='button';
@@ -184,11 +193,15 @@ async function search(params) {
     }
     byId('analysis').hidden=false;
   } catch {
-    if(token===sequence) byId('status').textContent='The records could not be loaded. Try Chart approvals again, or use the published summaries below.';
+    if(token===sequence) byId('status').textContent='The records could not be loaded. Try Search again, or use the published summaries below.';
   }
 }
 function loadPreset() {
   const params=new URLSearchParams(location.hash.slice(1));
+  const lookup=['q','noc','province','quarter'].some(key=>params.has(key));
+  byId('lookup').classList.toggle('searching',lookup);
+  byId('contrast').hidden=lookup;
+  if (!lookup) comparison.render(params);
   exactNoc=/^\d{5}$/.test(params.get('noc') || '') ? params.get('noc') : '';
   byId('terms').value=(params.get('q') || exactNoc).slice(0,180);
   const assign=(id,value,fallback)=>{const select=byId(id);select.value=value;if(select.selectedIndex<0)select.value=fallback;};
@@ -196,7 +209,8 @@ function loadPreset() {
   assign('order',params.get('order') || 'positions','positions');
   assign('quarter',params.get('quarter') || 'all','all');
   assign('dimension',params.get('group') || 'occupation','occupation');
-  if(['q','noc','province','quarter'].some(key=>params.has(key))) {
+  byId('filters').open=!!params.get('province') || byId('quarter').value!=='all';
+  if(lookup) {
     if((params.get('quarter') && params.get('quarter')!==byId('quarter').value) || (params.get('province') && !byId('province').value)) {
       ++sequence;
       byId('analysis').hidden=byId('national').hidden=byId('more').hidden=true;
@@ -260,7 +274,12 @@ async function init() {
       const a=event.target.closest('a[href^="#"]');
       if(!a || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      visit(a.hash);
+      if (a.hash.startsWith('#pair=')) {
+        history.pushState(null,'',a.hash);
+        loadPreset();
+        byId('when').focus();
+        byId('contrast').scrollIntoView({block:'nearest'});
+      } else visit(a.hash);
     });
     window.addEventListener('hashchange',loadPreset);
     loadPreset();
@@ -271,4 +290,5 @@ async function init() {
     byId('status').textContent='The search index could not load. Browse published summaries below or reload to retry.';
   }
 }
+comparison.render(new URLSearchParams(location.hash.slice(1)));
 init();
